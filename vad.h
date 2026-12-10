@@ -11,4 +11,7 @@ double rms_to_dbfs(double rms);
 int is_speech(double dBFS, double background_noise, double reserve);
 
 double calculate_background_noise(double *dBFS_values, size_t count_of_samples);
+
+double calculate_zcr(int16_t *samples, size_t sample_count);
+
 #endif

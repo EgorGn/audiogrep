@@ -68,3 +68,20 @@ double calculate_background_noise(double *dBFS_values, size_t count_of_samples) 
     free(dBFS_values_copy);
     return res;
 }
+
+double calculate_zcr(int16_t *samples, size_t sample_count) {
+    if (sample_count < 2) {
+        return 0.0;
+    }
+    int16_t last_non_zero_sample = 0;
+    double res = 0.0;
+    for (size_t i = 1; i < sample_count; i++) {
+        if (samples[i - 1] != 0) {
+            last_non_zero_sample = samples[i - 1];
+        }
+        if ((last_non_zero_sample) * (samples[i]) < 0) {
+            res += 1.0;
+        }
+    }
+    return res / (sample_count - 1);
+}
