@@ -138,10 +138,44 @@ int classify_frame(const struct Frame *frame, size_t frame_count, double reserve
     if (isnan(background_noise)) {
         return -1;
     }
-
+    int *second_circle_flags = malloc(frame_count * sizeof(int));
+    if (second_circle_flags == NULL) {
+        return -1;
+    }
     for (size_t i = 0; i < frame_count; i++) {
         speech_flags[i] = is_speech(frame[i].dBFS, background_noise, reserve);
     }
-
+    for (size_t i = 0; i < frame_count; i++) {
+        int is_speech_neighbour = 0;
+        if (speech_flags[i] == 1) {
+            second_circle_flags[i] = 1;
+            continue;
+        }
+        if (i > 0 && speech_flags[i - 1] == 1) {
+            is_speech_neighbour = 1;
+        }
+        if (i < frame_count - 1 && speech_flags[i + 1] == 1) {
+            is_speech_neighbour = 1;
+        }
+        second_circle_flags[i] = is_weak_speech(&frame[i], background_noise, reserve, 0.15, is_speech_neighbour);
+    }
+    for (size_t i = 0; i < frame_count; i++) {
+        speech_flags[i] = second_circle_flags[i];
+    }
+    free(second_circle_flags);
     return 0;
+}
+
+int is_weak_speech(const struct Frame *frame, double background_noise, double reserve, double min_zcr, int is_speech_neighbour) {
+    if (frame == NULL) {
+        return 0;
+    }
+    if (is_speech_neighbour == 0) {
+        return 0;
+    }
+    if (frame->ZCR >= min_zcr && frame->dBFS + 3 >= (background_noise + reserve) && frame->dBFS < (background_noise + reserve)) {
+        return 1;
+    } else {
+        return 0;
+    }
 }
