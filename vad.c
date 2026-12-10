@@ -86,21 +86,24 @@ double calculate_zcr(int16_t *samples, size_t sample_count) {
     }
     return res / (sample_count - 1);
 }
+size_t count_frame(size_t sample_count)
+{
+    int count_frame;
 
+    if (sample_count % FRAME_SAMPLES == 0) {
+        count_frame = sample_count / FRAME_SAMPLES;
+    } else {
+        count_frame = sample_count / FRAME_SAMPLES + 1;
+    }   
+}
 size_t frame_analyze(int16_t *samples, size_t sample_count, struct Frame *frames) {
     if (sample_count == 0 || frames == NULL) {
         return 0;
     }
-
     size_t actual_frame_count = 0;
-    size_t max_frames = 0;
+    size_t max_frames;
 
-    if (sample_count % FRAME_SAMPLES == 0) {
-        max_frames = sample_count / FRAME_SAMPLES;
-    } else {
-        max_frames = sample_count / FRAME_SAMPLES + 1;
-    }
-
+    max_frames = count_frame(sample_count);
     for (size_t i = 0; actual_frame_count < max_frames; i++) {
         size_t start_i = i * FRAME_SAMPLES;
         size_t end_i = (i + 1) * FRAME_SAMPLES;

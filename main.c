@@ -1,6 +1,8 @@
 #include "audiogrep.h"
+#include "vad.h"
 int main(int argc, char *argv[])
 {
+    int i;
     SetConsoleOutputCP(CP_UTF8);
     if(argc != 2)
     {
@@ -9,12 +11,12 @@ int main(int argc, char *argv[])
     }
     const char *input_data = argv[1]; 
     struct WavAudio test_audio = {0};
-    struct WavResult test_write = wav_read(input_data, &test_audio);
-    int result_error = test_write.code;
+    struct WavResult test_read = wav_read(input_data, &test_audio);
+    int result_error = test_read.code;
     switch (result_error)
     {
     case WAV_OK:
-        printf("Файл прочитан успешно");
+        printf("Файл прочитан успешно\n");
         break;
     case WAV_IO_ERROR:
         printf("Ошибка получения путь к файлу");
@@ -33,6 +35,18 @@ int main(int argc, char *argv[])
     }
     if(result_error == 0)
     {
+        size_t max_count_frame = count_frame(test_audio.sample_count);
+        struct Frame *frame = malloc(sizeof(*frame) * max_count_frame);
+        size_t count_clear_frame = frame_analyze(test_audio.samples, test_audio.sample_count, frame);
+        int *speech_flags = malloc(count_clear_frame * sizeof(*speech_flags));
+        if(classify_frame(frame, count_clear_frame, 10.0, speech_flags))
+        {
+            printf("Ошибка вычисления уровня шума");
+             return 1;
+        }
+        for(i = 0; i < count_clear_frame; i++)
+            printf("%d\n", speech_flags[i]);
+        printf("Количество обработанных фрэймов %zu\n", count_clear_frame);
         printf("Samples: %zu\n", test_audio.sample_count);
         printf("Duration: %f\n", (double)test_audio.sample_count / SAMPLE_RATE_HZ);
     }
