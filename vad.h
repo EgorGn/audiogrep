@@ -23,4 +23,6 @@ double calculate_background_noise(double *dBFS_values, size_t count_of_samples);
 
 double calculate_zcr(int16_t *samples, size_t sample_count);
 
+int classify_frame(const struct Frame *frame, size_t frame_count, double reserve, int *speech_flags);
+
 #endif
