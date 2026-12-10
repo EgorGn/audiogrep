@@ -118,3 +118,30 @@ size_t frame_analyze(int16_t *samples, size_t sample_count, struct Frame *frames
 
     return actual_frame_count;
 }
+
+int classify_frame(const struct Frame *frame, size_t frame_count, double reserve, int *speech_flags) {
+    if (frame == NULL || speech_flags == NULL || frame_count == 0) {
+        return -1;
+    }
+    
+    double *dBFS_values = malloc(frame_count * sizeof(double));
+    if (dBFS_values == NULL) {
+        return -1;
+    }
+
+    for (size_t i = 0; i < frame_count; i++) {
+        dBFS_values[i] = frame[i].dBFS;
+    }
+
+    double background_noise = calculate_background_noise(dBFS_values, frame_count);
+    free(dBFS_values);
+    if (isnan(background_noise)) {
+        return -1;
+    }
+
+    for (size_t i = 0; i < frame_count; i++) {
+        speech_flags[i] = is_speech(frame[i].dBFS, background_noise, reserve);
+    }
+
+    return 0;
+}
