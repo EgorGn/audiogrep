@@ -18,6 +18,10 @@
 #define FRAME_DURATION_MS 25
 #define FRAME_SAMPLES (SAMPLE_RATE_HZ * FRAME_DURATION_MS / 1000)
 
+static const size_t max_pause_ms = 1000;
+static const size_t max_pause_samples = max_pause_ms * SAMPLE_RATE_HZ / 1000;
+
+
 static const unsigned char pcm_guid[16] = {
     0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00,
     0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71
@@ -39,7 +43,7 @@ struct WavResult {
 #define WAV_OUT_OF_MEMORY 4
 
 struct WavResult wav_read(const char *path, struct WavAudio *audio);
-struct WavResult wav_write(const char *path, const uint16_t *sample, const size_t size_sample);
+struct WavResult wav_write(const char *path, const int16_t *sample, const size_t size_sample);
 
 void wav_free(struct WavAudio *audio);
 
