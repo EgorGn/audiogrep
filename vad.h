@@ -5,7 +5,16 @@
 #include <stddef.h>
 #include <stdint.h>
 
+struct Frame {
+    double RMS;
+    double dBFS;
+    double ZCR;
+};
+
+size_t frame_analyze(int16_t *samples, size_t sample_count, struct Frame *frames);  
+
 double calculate_rms(int16_t *samples, size_t sample_count);
+
 double rms_to_dbfs(double rms);
 
 int is_speech(double dBFS, double background_noise, double reserve);

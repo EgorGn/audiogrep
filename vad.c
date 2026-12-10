@@ -1,6 +1,7 @@
 #include "vad.h"
 #include <math.h>
 #include <stdlib.h>
+#include "audiogrep.h"
 
 double calculate_rms(int16_t *samples, size_t sample_count) {
     if (sample_count == 0) {
@@ -84,4 +85,36 @@ double calculate_zcr(int16_t *samples, size_t sample_count) {
         }
     }
     return res / (sample_count - 1);
+}
+
+size_t frame_analyze(int16_t *samples, size_t sample_count, struct Frame *frames) {
+    if (sample_count == 0 || frames == NULL) {
+        return 0;
+    }
+
+    size_t actual_frame_count = 0;
+    size_t max_frames = 0;
+
+    if (sample_count % FRAME_SAMPLES == 0) {
+        max_frames = sample_count / FRAME_SAMPLES;
+    } else {
+        max_frames = sample_count / FRAME_SAMPLES + 1;
+    }
+
+    for (size_t i = 0; actual_frame_count < max_frames; i++) {
+        size_t start_i = i * FRAME_SAMPLES;
+        size_t end_i = (i + 1) * FRAME_SAMPLES;
+        if (end_i > sample_count) {
+            end_i = sample_count;
+        }
+        size_t current_frame_size = end_i - start_i;
+
+        frames[actual_frame_count].RMS = calculate_rms(&samples[start_i], current_frame_size);
+        frames[actual_frame_count].dBFS = rms_to_dbfs(frames[actual_frame_count].RMS);
+        frames[actual_frame_count].ZCR = calculate_zcr(&samples[start_i], current_frame_size);
+
+        actual_frame_count++;
+    }
+
+    return actual_frame_count;
 }
