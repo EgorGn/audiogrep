@@ -37,7 +37,9 @@ int main(int argc, char *argv[])
         struct WavResult res;
         int i, j = 0, k = 0;
         int start = 0;
-        int current_flag;      
+        int current_flag;  
+        int count_chunks = 0;  
+        double save_time = 0, duration = 0;  
         const size_t min_pause_ms = 500;
         const size_t max_pause_samples = min_pause_ms * SAMPLE_RATE_HZ / 1000;
         double start_sec, end_sec;
@@ -52,6 +54,7 @@ int main(int argc, char *argv[])
             printf("Ошибка вычисления уровня шума");
              return 1;
         }
+        free(frame);
         current_flag = *speech_flags;
         for(i = 1; i < count_clear_frame; i++)
         {
@@ -67,12 +70,17 @@ int main(int argc, char *argv[])
                 current_flag = speech_flags[i];
             } 
         }
+        free(speech_flags);
         if(current_flag == 1)
         {
             intervals[j].start = start * FRAME_SAMPLES;
             intervals[j].end = test_audio.sample_count;
             j++;  
         }
+        duration = (double)test_audio.sample_count / SAMPLE_RATE_HZ;
+        printf("Количество обработанных фрэймов %zu\n", count_clear_frame);
+        printf("Количество сэмплов: %zu\n", test_audio.sample_count);
+        printf("Длительность: %f\n", duration);
         if(j > 0)
         {
             size_t max_interval = 0;
@@ -88,9 +96,7 @@ int main(int argc, char *argv[])
             for(i = 1; i < j; i++)
             {
                 if(intervals[i].start - intervals[k].end < max_pause_samples)
-                {
                     intervals[k].end = intervals[i].end;
-                }
                 else
                 {
                     k++;
@@ -104,24 +110,31 @@ int main(int argc, char *argv[])
                 end_sec = (double)intervals[i].end / (double)SAMPLE_RATE_HZ;
                 res = wav_write(path, &test_audio.samples[intervals[i].start], intervals[i].end - intervals[i].start);
                 if(res.code == 0)
+                {
                     fprintf(csv, "%s|%.3f|%.3f|%.3f\n", path, start_sec, end_sec, end_sec - start_sec);
+                    save_time += end_sec - start_sec;
+                    count_chunks++;
+                }
                 // if(intervals[i].end - intervals[i].start > max_interval)
                 // {
                 //     max_interval = intervals[i].end - intervals[i].start;
                 //     max_number = i;
                 // }
             }
-            fclose(csv);
             // wav_write("outputdata/max_chunk_test.wav", &test_audio.samples[intervals[max_number].start], intervals[max_number].end - intervals[max_number].start);
+            printf("Записано чанков: %d\n", count_chunks);
+            fclose(csv);
+            printf("Суммарное время сохраненных аудио: %f с\n", save_time);
+            printf("Обрезанное время аудио: %f%%\n", (duration - save_time) / duration * 100);
         }
         else
         {
             printf("В аудиозаписи только шум");
-            return 1;
+            printf("Записано чанков: 0");
+            printf("Суммарное время сохраненных аудио: 0");
+            printf("Обрезанное время аудио: 0%%");
         }
-        printf("Количество обработанных фрэймов %zu\n", count_clear_frame);
-        printf("Количество сэмплов: %zu\n", test_audio.sample_count);
-        printf("Длительность: %f\n", (double)test_audio.sample_count / SAMPLE_RATE_HZ);
+        free(intervals);
     }
     wav_free(&test_audio);
     return result_error;
