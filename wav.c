@@ -1,4 +1,4 @@
-    #include "audiogrep.h"
+#include "wav.h"
 
 struct WavResult wav_read(const char *path, struct WavAudio *audio)
 {
@@ -187,7 +187,7 @@ struct WavResult wav_read(const char *path, struct WavAudio *audio)
     }
 }
 
-struct WavResult wav_write(const char *path, const uint16_t *sample, const size_t size_sample)
+struct WavResult wav_write(const char *path, const int16_t *sample, const size_t size_sample)
 {
     int i;
     uint16_t pcm_code = DEFAULT_FMT;
