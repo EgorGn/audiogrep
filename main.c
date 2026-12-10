@@ -111,6 +111,7 @@ int main(int argc, char *argv[])
                 //     max_number = i;
                 // }
             }
+            fclose(csv);
             // wav_write("outputdata/max_chunk_test.wav", &test_audio.samples[intervals[max_number].start], intervals[max_number].end - intervals[max_number].start);
         }
         else
