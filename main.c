@@ -1,4 +1,4 @@
-#include "audiogrep.h"
+#include "wav.h"
 #include "vad.h"
 int main(int argc, char *argv[])
 {
@@ -35,6 +35,8 @@ int main(int argc, char *argv[])
     }
     if(result_error == 0)
     {
+        int start = 0;
+        int current_flag;
         size_t max_count_frame = count_frame(test_audio.sample_count);
         struct Frame *frame = malloc(sizeof(*frame) * max_count_frame);
         size_t count_clear_frame = frame_analyze(test_audio.samples, test_audio.sample_count, frame);
@@ -44,8 +46,15 @@ int main(int argc, char *argv[])
             printf("Ошибка вычисления уровня шума");
              return 1;
         }
-        for(i = 0; i < count_clear_frame; i++)
-            printf("%d\n", speech_flags[i]);
+        current_flag = *speech_flags;
+        for(i = 1; i < count_clear_frame; i++)
+        {
+            if(current_flag != speech_flags[i])
+            {
+                printf("[%d, %d)\n", start, i);
+                start = i;
+            } 
+        }
         printf("Количество обработанных фрэймов %zu\n", count_clear_frame);
         printf("Samples: %zu\n", test_audio.sample_count);
         printf("Duration: %f\n", (double)test_audio.sample_count / SAMPLE_RATE_HZ);

@@ -10,6 +10,10 @@ struct Frame {
     double dBFS;
     double ZCR;
 };
+struct SpeechInterval {
+    int start;
+    int end;
+};
 size_t count_frame(size_t sample_count);
 size_t frame_analyze(int16_t *samples, size_t sample_count, struct Frame *frames);  
 

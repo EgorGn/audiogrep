@@ -94,7 +94,8 @@ size_t count_frame(size_t sample_count)
         count_frame = sample_count / FRAME_SAMPLES;
     } else {
         count_frame = sample_count / FRAME_SAMPLES + 1;
-    }   
+    }
+    return count_frame;   
 }
 size_t frame_analyze(int16_t *samples, size_t sample_count, struct Frame *frames) {
     if (sample_count == 0 || frames == NULL) {
