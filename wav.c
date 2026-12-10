@@ -1,4 +1,4 @@
-#include "audiogrep.h"
+    #include "audiogrep.h"
 
 struct WavResult wav_read(const char *path, struct WavAudio *audio)
 {
@@ -185,4 +185,62 @@ struct WavResult wav_read(const char *path, struct WavAudio *audio)
         fclose(file);
         return res;
     }
+}
+
+struct WavResult wav_write(const char *path, const uint16_t *sample, const size_t size_sample)
+{
+    int i;
+    uint16_t pcm_code = DEFAULT_FMT;
+    uint16_t channel = MONO_CHANNEL;
+    uint32_t hz = SAMPLE_RATE_HZ;
+    uint32_t byte_rate = SAMPLE_RATE_HZ * BYTE_PER_SAMPLE;
+    uint16_t byte_per_frame = BYTE_PER_SAMPLE;
+    uint32_t bps = BITS_PER_SAMPLE;
+
+    uint32_t data_size;
+    uint32_t riff_size;
+    uint32_t fmt_size = 16;
+    struct WavResult res;
+    if(path == NULL)
+    {   
+        res.code = WAV_IO_ERROR;
+        return res;
+    }
+    FILE *file = fopen(path, "wb");
+    if (file == NULL)
+    {
+        res.code = WAV_IO_ERROR;
+        return res;
+    }
+    data_size = size_sample * 2;
+    riff_size = data_size + 4 + 8 + fmt_size + 8;
+    fwrite("RIFF", 1, 4, file); 
+    fwrite(&riff_size, 4, 1, file);
+    fwrite("WAVE", 1, 4, file);
+    fwrite("fmt ", 1, 4, file);
+    fwrite(&fmt_size, 1, 4, file);
+    fwrite(&pcm_code, 1, 2, file);
+    fwrite(&channel, 1, 2, file);
+    fwrite(&hz, 1, 4, file);
+    fwrite(&byte_rate, 1, 4, file);
+    fwrite(&byte_per_frame, 1, 2, file);
+    fwrite(&bps, 1, 2, file);
+    fwrite("data", 1, 4, file);
+    fwrite(&data_size, 1, 4, file);
+    size_t size_write = fwrite(sample, 2, size_sample, file);
+    if(size_write != size_sample)
+    {
+        res.code = WAV_IO_ERROR;
+        fclose(file);
+        return res;
+    }
+    res.code = WAV_OK;
+    fclose(file);
+    return res;
+}
+void wav_free(struct WavAudio *audio)
+{
+    free(audio->samples);
+    audio->samples = NULL;
+    audio->sample_count = 0;
 }

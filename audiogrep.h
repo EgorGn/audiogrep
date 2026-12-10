@@ -8,10 +8,12 @@
 #include <string.h>
 
 #define DEFAULT_FMT 1
+#define MONO_CHANNEL 1
 #define EXTENDED_FMT 65534
 #define SAMPLE_RATE_HZ 16000
 #define CHANNEL_COUNT 1
 #define BITS_PER_SAMPLE 16
+#define BYTE_PER_SAMPLE (BITS_PER_SAMPLE / 8 * MONO_CHANNEL)
 #define FRAME_DURATION_MS 25
 #define FRAME_SAMPLES (SAMPLE_RATE_HZ * FRAME_DURATION_MS / 1000)
 
@@ -36,7 +38,7 @@ struct WavResult {
 #define WAV_OUT_OF_MEMORY 4
 
 struct WavResult wav_read(const char *path, struct WavAudio *audio);
-struct WavResult wav_write(const char *path, const uint16_t *sample, const size_t *size_sample);
+struct WavResult wav_write(const char *path, const uint16_t *sample, const size_t size_sample);
 
 void wav_free(struct WavAudio *audio);
 
