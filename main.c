@@ -1,24 +1,41 @@
 #include "audiogrep.h"
-int main(void)
+int main(int argc, char *argv[])
 {
-    struct WavResult test_write;
-    uint16_t test_sample[] = {0, 1000, 500};
-    size_t count_sample = 3;
-    test_write = wav_write("testdata/test_wav_write", test_sample, count_sample);
-    printf("Test write status: %d\n\n", test_write.code);
-    if(test_write.code != 0)
-        return 1;   
-    struct WavAudio test_write_wav = {0};
-    struct WavResult test_read = wav_read("testdata/test_wav_write", &test_write_wav);
-    printf("Test read status: %d\n", test_read.code);
-    if(test_read.code != 0)
+    SetConsoleOutputCP(CP_UTF8);
+    if(argc != 2)
+    {
+        printf("Неправильный ввод имени файла");
         return 1;
-    printf("Samples: %zu\n", test_write_wav.sample_count);
-    printf("Duration: %f\n\n", (double)test_write_wav.sample_count / SAMPLE_RATE_HZ); 
-    struct WavAudio test_audio;
-    wav_read("testdata/speech-pauses.wav", &test_audio);
-    printf("Samples: %zu\n", test_audio.sample_count);
-    printf("Duration: %f\n", (double)test_audio.sample_count / SAMPLE_RATE_HZ);
-    wav_free(&test_write_wav);
+    }
+    const char *input_data = argv[1]; 
+    struct WavAudio test_audio = {0};
+    struct WavResult test_write = wav_read(input_data, &test_audio);
+    int result_error = test_write.code;
+    switch (result_error)
+    {
+    case WAV_OK:
+        printf("Файл прочитан успешно");
+        break;
+    case WAV_IO_ERROR:
+        printf("Ошибка получения путь к файлу");
+        break;
+    case WAV_INVALID_FILE:
+        printf("Некоректный файл");
+        break; 
+    case WAV_UNSUPPORTED_FORMAT:
+        printf("Данный формат не поддерживается, нужен .wav");
+        break;
+    case WAV_OUT_OF_MEMORY:
+        printf("Переполнение памяти");
+        break;   
+    default:
+        break;
+    }
+    if(result_error == 0)
+    {
+        printf("Samples: %zu\n", test_audio.sample_count);
+        printf("Duration: %f\n", (double)test_audio.sample_count / SAMPLE_RATE_HZ);
+    }
     wav_free(&test_audio);
+    return result_error;
 }

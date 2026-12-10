@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <windows.h>
 
 #define DEFAULT_FMT 1
 #define MONO_CHANNEL 1
