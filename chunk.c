@@ -58,7 +58,7 @@ int procces_audio(struct WavAudio test_audio, struct WavResult test_read)
             printf("Ошибка выделения памяти под интервалы шума");
             return 1;
         }
-        if(classify_frame(frame, count_clear_frame, 10.0, speech_flags))
+        if(classify_frame(frame, count_clear_frame, 6.0, speech_flags))
         {
             printf("Ошибка вычисления уровня шума");
              return 1;
@@ -125,9 +125,43 @@ int procces_audio(struct WavAudio test_audio, struct WavResult test_read)
             for(i = 0; i < k + 1; i++)
             {
                 snprintf(path, sizeof path, "outputdata/test_chunk%d.wav", i + 1);
-                start_sec = (double)intervals[i].start / (double)SAMPLE_RATE_HZ;
-                end_sec = (double)intervals[i].end / (double)SAMPLE_RATE_HZ;
-                res = wav_write(path, &test_audio.samples[intervals[i].start], intervals[i].end - intervals[i].start);
+               const size_t raw_start = (size_t)intervals[i].start;
+                const size_t raw_end = (size_t)intervals[i].end;
+
+                size_t space_before = raw_start;
+                size_t space_after = test_audio.sample_count - raw_end;
+
+                if (i > 0) {
+                    space_before = (raw_start - (size_t)intervals[i - 1].end) / 2;
+                }
+                if (i < k) {
+                    space_after = ((size_t)intervals[i + 1].start - raw_end) / 2;
+                }
+
+                size_t before = 125 * SAMPLE_RATE_HZ / 1000;
+                size_t after = 325 * SAMPLE_RATE_HZ / 1000;
+
+                if (before > space_before) {
+                    before = space_before;
+                }
+                if (after > space_after) {
+                    after = space_after;
+                }
+
+                const size_t capacity = max_size_chunk_sample - (raw_end - raw_start);
+                if (after > capacity) {
+                    after = capacity;
+                }
+                if (before > capacity - after) {
+                    before = capacity - after;
+                }
+
+                const size_t start_sample = raw_start - before;
+                const size_t end_sample = raw_end + after;
+
+                start_sec = (double)start_sample / SAMPLE_RATE_HZ;
+                end_sec = (double)end_sample / SAMPLE_RATE_HZ;
+                res = wav_write(path, &test_audio.samples[start_sample], end_sample - start_sample);
                 if(res.code == 0)
                 {
                     fprintf(csv, "%s|%.3f|%.3f|%.3f\n", path, start_sec, end_sec, end_sec - start_sec);

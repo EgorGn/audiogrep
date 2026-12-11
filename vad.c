@@ -52,19 +52,32 @@ double calculate_background_noise(double *dBFS_values, size_t count_of_samples) 
     if (count_of_samples == 0) {
         return NAN;
     }
-    double *dBFS_values_copy = malloc(count_of_samples * sizeof(double));
+    int index_of_first_nonNull = -1;
+    int index_of_last_nonNull = -1;
+    for (size_t i = 0; i < count_of_samples; i++) {
+        if (dBFS_values[i] != -INFINITY) {
+            if (index_of_first_nonNull == -1) {
+                index_of_first_nonNull = i;
+            }
+            index_of_last_nonNull = i;
+        }
+    }
+    if (index_of_first_nonNull == -1 || index_of_last_nonNull == -1) {
+        return -INFINITY;
+    }
+    double *dBFS_values_copy = malloc((index_of_last_nonNull - index_of_first_nonNull + 1) * sizeof(double));
     if (dBFS_values_copy == NULL) {
         return NAN;
     }
-    for (size_t i = 0; i < count_of_samples; i++) {
-        dBFS_values_copy[i] = dBFS_values[i];
+    for (size_t i = 0; i < index_of_last_nonNull - index_of_first_nonNull + 1; i++) {
+        dBFS_values_copy[i] = dBFS_values[index_of_first_nonNull + i];
     }
     double res;
-    qsort(dBFS_values_copy, count_of_samples, sizeof(double), compare_doubles);
-    if (count_of_samples % 5 == 0) {
-        res = dBFS_values_copy[count_of_samples / 5 - 1];
+    qsort(dBFS_values_copy, index_of_last_nonNull - index_of_first_nonNull + 1, sizeof(double), compare_doubles);
+    if ((index_of_last_nonNull - index_of_first_nonNull + 1) % 5 == 0) {
+        res = dBFS_values_copy[(index_of_last_nonNull - index_of_first_nonNull + 1) / 5 - 1];
     } else {
-        res = dBFS_values_copy[count_of_samples / 5];
+        res = dBFS_values_copy[(index_of_last_nonNull - index_of_first_nonNull + 1) / 5];
     }
     free(dBFS_values_copy);
     return res;
@@ -161,7 +174,7 @@ int classify_frame(const struct Frame *frame, size_t frame_count, double reserve
         if (i < frame_count - 1 && speech_flags[i + 1] == 1) {
             is_speech_neighbour = 1;
         }
-        second_circle_flags[i] = is_weak_speech(&frame[i], background_noise, reserve, 0.15, is_speech_neighbour);
+        second_circle_flags[i] = is_weak_speech(&frame[i], background_noise, reserve, 0.23, is_speech_neighbour);
     }
     for (size_t i = 0; i < frame_count; i++) {
         speech_flags[i] = second_circle_flags[i];
