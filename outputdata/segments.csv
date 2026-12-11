@@ -1,0 +1,4 @@
+chunk_file|orig_start_sec|orig_end_sec|duration_sec
+outputdata/test_chunk1.wav|0.050|24.850|24.800
+outputdata/test_chunk2.wav|24.900|49.800|24.900
+outputdata/test_chunk3.wav|49.850|60.000|10.150
