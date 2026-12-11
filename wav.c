@@ -1,4 +1,4 @@
-#include "wav.h"
+#include "header/wav.h"
 
 struct WavResult wav_read(const char *path, struct WavAudio *audio)
 {

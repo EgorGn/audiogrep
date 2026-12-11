@@ -1,7 +1,7 @@
-#include "vad.h"
+#include "header/vad.h"
 #include <math.h>
 #include <stdlib.h>
-#include "wav.h"
+#include "header/wav.h"
 
 double calculate_rms(int16_t *samples, size_t sample_count) {
     if (sample_count == 0) {

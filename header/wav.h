@@ -46,7 +46,8 @@ struct WavResult {
 
 struct WavResult wav_read(const char *path, struct WavAudio *audio);
 struct WavResult wav_write(const char *path, const int16_t *sample, const size_t size_sample);
-
 void wav_free(struct WavAudio *audio);
+int procces_audio(struct WavAudio test_audio, struct WavResult test_read);
+
 
 #endif
