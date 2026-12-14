@@ -37,11 +37,20 @@ static int compare_doubles(const void *a, const void *b) {
     return 0;
 }
 
+static double speech_threshold(double background_noise, double reserve) {
+    const double min_threshold_dbfs = -60.0;
+    const double threshold = background_noise + reserve;
+    if (threshold < min_threshold_dbfs) {
+        return min_threshold_dbfs;
+    }
+    return threshold;
+}
+
 int is_speech(double dBFS, double background_noise, double reserve) {
     if (dBFS == -INFINITY) {
         return 0;
     }
-    if (dBFS >= (background_noise + reserve)) {
+    if (dBFS >= speech_threshold(background_noise, reserve)) {
         return 1;
     } else {
         return 0;
@@ -190,7 +199,8 @@ int is_weak_speech(const struct Frame *frame, double background_noise, double re
     if (is_speech_neighbour == 0) {
         return 0;
     }
-    if (frame->ZCR >= min_zcr && frame->dBFS + 3 >= (background_noise + reserve) && frame->dBFS < (background_noise + reserve)) {
+    const double threshold = speech_threshold(background_noise, reserve);
+    if (frame->ZCR >= min_zcr && frame->dBFS + 3 >= threshold && frame->dBFS < threshold) {
         return 1;
     } else {
         return 0;
