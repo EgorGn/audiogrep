@@ -2,6 +2,11 @@
 #include <math.h>
 #include <stdlib.h>
 #include "header/wav.h"
+#include "header/config.h"
+
+#if NOISE_PERCENTILE < 1 || NOISE_PERCENTILE > 100
+#error "NOISE_PERCENTILE must be between 1 and 100"
+#endif
 
 double calculate_rms(int16_t *samples, size_t sample_count) {
     if (sample_count == 0) {
@@ -38,10 +43,9 @@ static int compare_doubles(const void *a, const void *b) {
 }
 
 static double speech_threshold(double background_noise, double reserve) {
-    const double min_threshold_dbfs = -60.0;
     const double threshold = background_noise + reserve;
-    if (threshold < min_threshold_dbfs) {
-        return min_threshold_dbfs;
+    if (threshold < MIN_THRESHOLD_DBFS) {
+        return MIN_THRESHOLD_DBFS;
     }
     return threshold;
 }
@@ -74,20 +78,17 @@ double calculate_background_noise(double *dBFS_values, size_t count_of_samples) 
     if (index_of_first_nonNull == -1 || index_of_last_nonNull == -1) {
         return -INFINITY;
     }
-    double *dBFS_values_copy = malloc((index_of_last_nonNull - index_of_first_nonNull + 1) * sizeof(double));
+    size_t count = index_of_last_nonNull - index_of_first_nonNull + 1;
+    double *dBFS_values_copy = malloc(count * sizeof(double));
     if (dBFS_values_copy == NULL) {
         return NAN;
     }
-    for (size_t i = 0; i < index_of_last_nonNull - index_of_first_nonNull + 1; i++) {
+    for (size_t i = 0; i < count; i++) {
         dBFS_values_copy[i] = dBFS_values[index_of_first_nonNull + i];
     }
-    double res;
-    qsort(dBFS_values_copy, index_of_last_nonNull - index_of_first_nonNull + 1, sizeof(double), compare_doubles);
-    if ((index_of_last_nonNull - index_of_first_nonNull + 1) % 5 == 0) {
-        res = dBFS_values_copy[(index_of_last_nonNull - index_of_first_nonNull + 1) / 5 - 1];
-    } else {
-        res = dBFS_values_copy[(index_of_last_nonNull - index_of_first_nonNull + 1) / 5];
-    }
+    qsort(dBFS_values_copy, count, sizeof(double), compare_doubles);
+    size_t index = (count * NOISE_PERCENTILE - 1) / 100;
+    double res = dBFS_values_copy[index];
     free(dBFS_values_copy);
     return res;
 }
@@ -183,7 +184,7 @@ int classify_frame(const struct Frame *frame, size_t frame_count, double reserve
         if (i < frame_count - 1 && speech_flags[i + 1] == 1) {
             is_speech_neighbour = 1;
         }
-        second_circle_flags[i] = is_weak_speech(&frame[i], background_noise, reserve, 0.23, is_speech_neighbour);
+        second_circle_flags[i] = is_weak_speech(&frame[i], background_noise, reserve, MIN_ZCR, is_speech_neighbour);
     }
     for (size_t i = 0; i < frame_count; i++) {
         speech_flags[i] = second_circle_flags[i];
@@ -200,7 +201,7 @@ int is_weak_speech(const struct Frame *frame, double background_noise, double re
         return 0;
     }
     const double threshold = speech_threshold(background_noise, reserve);
-    if (frame->ZCR >= min_zcr && frame->dBFS + 3 >= threshold && frame->dBFS < threshold) {
+    if (frame->ZCR >= min_zcr && frame->dBFS + WEAK_SPEECH_MARGIN_DB >= threshold && frame->dBFS < threshold) {
         return 1;
     } else {
         return 0;
