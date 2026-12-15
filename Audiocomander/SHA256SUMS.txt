@@ -1,3 +1,0 @@
-21bb099484b7f16647059a42068fed87225436816581a20bbafe92e3ce8b5195  AudioCommander-Linux.zip
-43723aeccedefd890d54728a3afdcb809ef9f19b5e151956244e9b44ab4677b4  AudioCommander-macOS.zip
-2cc1c296f6da7124e61c47b239a4919d2c68b2fad9b0701377bc4f84714e81b3  AudioCommander-Windows.zip
